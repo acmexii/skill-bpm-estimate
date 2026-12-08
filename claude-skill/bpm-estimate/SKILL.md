@@ -1,6 +1,6 @@
 ---
 name: bpm-estimate
-description: BPM 견적 산출 기준표로 프로세스 구축비를 계산하고 uEngine BPM6 견적서 템플릿에 업체명·솔루션 라이선스·유지보수비를 채워 업체별 BPM 견적서 xlsx를 만들 때 사용. 예: BPM 견적서 만들어줘
+description: "BPM 견적 산출 기준표로 프로세스 구축비를 계산하고 uEngine BPM6 견적서 템플릿에 업체명·솔루션 라이선스·유지보수비를 채워 업체별 BPM 견적서 xlsx를 만들 때 사용. 예: BPM 견적서 만들어줘"
 ---
 
 # BPM 견적서 작성 (Claude 스킬 래퍼)
