@@ -5,4 +5,4 @@
 
 - 설치: `pip install -r requirements.txt`
 - 테스트: `python -m unittest discover -s tests`
-- 고객 견적서·템플릿·기준표(xlsx)는 저장소에 커밋하지 않습니다.
+- 템플릿·기준표는 `assets/`에 있고 스크립트가 기본으로 씁니다. 고객별 결과물(`out/`)은 커밋하지 않습니다.

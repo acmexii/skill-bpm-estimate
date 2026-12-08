@@ -10,15 +10,17 @@ ChatGPT, Gemini, Claude 등 **어떤 AI 모델에서도 같은 순서·같은 �
 |---|---|
 | `PROMPT.md` | 모든 AI 모델 공용 시스템 프롬프트 (5단계 대화, 계산 규칙, 셀 매핑, 수동 계산법) |
 | `bpm_quote.py` | 단독 실행 Python 스크립트 (openpyxl). 계산 + 엑셀 채우기 |
+| `assets/템플릿-uEngine BPM6 견적서_(업체명).xlsx` | 견적서 템플릿 (기본값으로 자동 사용) |
+| `assets/BPM 견적 산출 기준표.xlsx` | 견적 산출 기준표 (기본값으로 자동 사용) |
 | `config/default_criteria.json` | 기준표가 없을 때 쓰는 기본 단가·비중 (2026-12 기준표 값) |
 | `AGENTS.md`, `GEMINI.md` | Codex·Gemini CLI·Cursor 등 에이전트가 자동으로 읽는 안내 |
 | `claude-skill/bpm-estimate/SKILL.md` | Claude 스킬용 래퍼 |
 | `tests/` | 반올림·MM·합계 검증 테스트 |
 
-> 템플릿·기준표·고객 견적서(xlsx)는 저장소에 포함하지 않습니다. 각자 보유한 파일을 사용하세요.
+> 템플릿과 기준표는 `assets/`에 들어 있어 별도 준비 없이 바로 쓸 수 있습니다. 고객별 견적서 결과물(xlsx)은 커밋하지 않습니다(`out/`은 .gitignore).
 
 ## AI 모델별 사용법
-- **ChatGPT (GPTs / 프로젝트)**: `PROMPT.md` 내용을 지침에 붙여 넣고, `bpm_quote.py`·템플릿·기준표를 지식/파일로 올립니다. 코드 인터프리터가 켜져 있으면 스크립트로 계산합니다.
+- **ChatGPT (GPTs / 프로젝트)**: `PROMPT.md` 내용을 지침에 붙여 넣고, `bpm_quote.py`와 `assets/`의 두 xlsx를 지식/파일로 올립니다. 코드 인터프리터가 켜져 있으면 스크립트로 계산합니다.
 - **Gemini (Gem / Gemini CLI)**: Gem 지침에 `PROMPT.md`를 붙여 넣습니다. Gemini CLI는 저장소 폴더에서 실행하면 `GEMINI.md`를 자동으로 읽습니다.
 - **Claude**: `claude-skill/bpm-estimate/`를 스킬로 등록하거나, Claude Code에서 저장소 폴더를 열면 됩니다.
 - **기타 에이전트 (Codex, Cursor 등)**: 저장소 폴더에서 실행하면 `AGENTS.md`를 읽고 `PROMPT.md`를 따릅니다.
@@ -45,20 +47,18 @@ python bpm_quote.py --dry-run --company 테스트은행 --level 금융 \
   --processes 100 --links 10 --activities 10 \
   --prod-cores 8 --prod-dc 50 --dr-cores 8 --dr-dc 70 --maint-rate 15
 
-# 견적서 생성
+# 견적서 생성 (assets/의 템플릿·기준표 사용 → out/uEngine BPM6 견적서_(테스트은행).xlsx)
 python bpm_quote.py \
-  --template "템플릿-uEngine BPM6 견적서_(업체명).xlsx" \
-  --criteria "BPM 견적 산출 기준표.xlsx" \
   --company 테스트은행 --level 금융 --processes 100 --links 10 --activities 10 \
   --prod-cores 8 --prod-dc 50 --dr-cores 8 --dr-dc 70 --maint-rate 15
 ```
-옵션: `--out-dir`(출력 폴더, 기본은 템플릿 폴더), `--date YYYY-MM-DD`(기본 오늘·한국 시간), `--json`(에이전트용 JSON 요약), `--build-dc`(구축 D/C%).
+옵션: `--template`·`--criteria`(다른 파일을 쓸 때, 기본은 assets/), `--out-dir`(출력 폴더, 기본 `./out`), `--date YYYY-MM-DD`(기본 오늘·한국 시간), `--json`(에이전트용 JSON 요약), `--build-dc`(구축 D/C%).
 예전 인자 이름 `--portal`, `--activity-types`도 그대로 동작합니다.
 
 ## 입력 파일
-- **템플릿**: `템플릿-uEngine BPM6 견적서_(업체명).xlsx` (시트 `견적서통합`). 라이선스 단가는 템플릿 G15(실서버)·G16(DR) 값을 씁니다.
-- **기준표**: `BPM 견적 산출 기준표.xlsx` (Sheet1). 주면 월단가(B6:D8)·소요 MD(C13:F13)·역할 비중(C14:F16)·HA/프로세스(H14)를 기준표에서 읽습니다.
-  없으면 `config/default_criteria.json`을 씁니다. **실제 견적에는 항상 기준표를 넘기세요.**
+- **템플릿**: `assets/템플릿-uEngine BPM6 견적서_(업체명).xlsx` (시트 `견적서통합`). 라이선스 단가는 템플릿 G15(실서버)·G16(DR) 값을 씁니다.
+- **기준표**: `assets/BPM 견적 산출 기준표.xlsx` (Sheet1). 있으면 월단가(B6:D8)·소요 MD(C13:F13)·역할 비중(C14:F16)·HA/프로세스(H14)를 기준표에서 읽습니다.
+  파일이 없으면 `config/default_criteria.json`을 씁니다. 단가를 바꿀 때는 assets/의 기준표를 고치면 됩니다.
 
 ## 셀 매핑 (시트 `견적서통합`)
 | 셀 | 내용 |

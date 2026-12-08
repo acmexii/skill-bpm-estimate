@@ -24,6 +24,9 @@ except Exception:  # pragma: no cover
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 DEFAULT_CONFIG = os.path.join(HERE, "config", "default_criteria.json")
+ASSETS = os.path.join(HERE, "assets")
+DEFAULT_TEMPLATE = os.path.join(ASSETS, "템플릿-uEngine BPM6 견적서_(업체명).xlsx")
+DEFAULT_CRITERIA = os.path.join(ASSETS, "BPM 견적 산출 기준표.xlsx")
 LEVELS = {"금융": 1, "제조": 2, "기타": 3, "1": 1, "2": 2, "3": 3}
 ROLES = ("아키텍트", "모델러", "개발자")
 
@@ -171,10 +174,12 @@ def print_text(s):
 
 def build_parser():
     p = argparse.ArgumentParser(description="uEngine BPM6 견적서 생성기")
-    p.add_argument("--template", help="템플릿-uEngine BPM6 견적서_(업체명).xlsx")
-    p.add_argument("--criteria", help="BPM 견적 산출 기준표.xlsx (없으면 config 기본값)")
+    p.add_argument("--template", default=DEFAULT_TEMPLATE,
+                   help="견적서 템플릿 (기본: assets/템플릿-uEngine BPM6 견적서_(업체명).xlsx)")
+    p.add_argument("--criteria", default=DEFAULT_CRITERIA,
+                   help="BPM 견적 산출 기준표 (기본: assets/BPM 견적 산출 기준표.xlsx, 없으면 config 기본값)")
     p.add_argument("--config", default=DEFAULT_CONFIG, help="기본값 JSON (기본: config/default_criteria.json)")
-    p.add_argument("--out-dir", help="출력 폴더 (기본: 템플릿과 같은 폴더)")
+    p.add_argument("--out-dir", default="out", help="출력 폴더 (기본: ./out)")
     p.add_argument("--company", required=True, help="Step1 견적 업체명")
     p.add_argument("--level", type=parse_level, required=True, help="Step2 난이도: 금융/제조/기타 또는 1/2/3")
     p.add_argument("--processes", type=float, required=True, help="Step2 프로세스 개수 (기준표 H12)")
@@ -201,8 +206,8 @@ def validate(p, a):
     for name in ("prod_dc", "dr_dc", "build_dc"):
         if not 0 <= getattr(a, name) <= 100:
             p.error(f"--{name.replace('_', '-')} 는 0~100 이어야 합니다")
-    if not a.dry_run and not a.template:
-        p.error("--template 이 필요합니다 (계산만 하려면 --dry-run)")
+    if not a.dry_run and not os.path.exists(a.template):
+        p.error(f"템플릿 파일이 없습니다: {a.template} (계산만 하려면 --dry-run)")
 
 
 def main(argv=None):
@@ -212,18 +217,17 @@ def main(argv=None):
     a.company = a.company.strip()
 
     c = load_config(a.config)
-    if a.criteria:
-        if not os.path.exists(a.criteria):
-            p.error(f"기준표 파일이 없습니다: {a.criteria}")
+    if a.criteria and os.path.exists(a.criteria):
         c = load_criteria(a.criteria, c)
+    elif a.criteria and a.criteria != DEFAULT_CRITERIA:
+        p.error(f"기준표 파일이 없습니다: {a.criteria}")
     b = calc_build(c, a.level, a.processes, a.links, a.activities)
     d = datetime.date.fromisoformat(a.date) if a.date else datetime.datetime.now(KST).date()
 
     prod_unit, dr_unit = c["license_unit_won"]["prod"], c["license_unit_won"]["dr"]
     out = None
     if not a.dry_run:
-        out_dir = a.out_dir or os.path.dirname(os.path.abspath(a.template))
-        out = os.path.join(out_dir, f"uEngine BPM6 견적서_({a.company}).xlsx")
+        out = os.path.join(a.out_dir, f"uEngine BPM6 견적서_({a.company}).xlsx")
         if os.path.abspath(out) == os.path.abspath(a.template):
             p.error("출력 파일이 템플릿과 같습니다. --out-dir 을 바꾸세요")
         prod_unit, dr_unit = fill_template(a, b, d, out)  # 템플릿 단가(G15/G16)가 우선

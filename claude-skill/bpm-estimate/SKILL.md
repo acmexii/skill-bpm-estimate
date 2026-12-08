@@ -9,7 +9,7 @@ description: "BPM 견적 산출 기준표로 프로세스 구축비를 계산하
 계산과 파일 생성은 저장소의 `bpm_quote.py`로 한다(`pip install openpyxl`).
 
 ## Claude에서만 추가로 할 일
-- 파일 찾기(사용자에게 묻지 않고): 연결된 폴더에서 `템플릿-uEngine BPM6 견적서_(업체명).xlsx`와 `BPM 견적 산출 기준표.xlsx`를 찾는다.
+- 파일: 저장소 `assets/`의 템플릿·기준표가 기본이다. 사용자 PC에 더 최신 파일이 있으면(사용자에게 묻지 않고) 연결된 폴더에서 `템플릿-uEngine BPM6 견적서_(업체명).xlsx`와 `BPM 견적 산출 기준표.xlsx`를 찾는다.
   템플릿이 없으면 예전 이름 `(업체명)견적_uEngine6.xlsx`도 찾는다. 없으면 업로드를 요청한다.
 - 스크립트는 작업 폴더 밖에 두고 `python3 -I bpm_quote.py ...`로 실행한다.
 - 가능하면 LibreOffice로 재계산(`soffice --headless --convert-to xlsx`)해 M9·E7·M27 값이 스크립트 요약과 같은지 확인한다.

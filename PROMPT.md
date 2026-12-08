@@ -83,13 +83,12 @@
 ```bash
 pip install openpyxl
 python bpm_quote.py \
-  --template "템플릿-uEngine BPM6 견적서_(업체명).xlsx" \
-  --criteria "BPM 견적 산출 기준표.xlsx" \
   --company "<업체명>" --level 금융 --processes 100 --links 10 --activities 10 \
   --prod-cores 8 --prod-dc 50 --dr-cores 8 --dr-dc 70 --maint-rate 15
 ```
-- 기준표가 있으면 항상 `--criteria`로 넘긴다(단가가 바뀌었을 수 있음). 없으면 `config/default_criteria.json` 값을 쓴다.
-- Step 2·3 중간 결과를 보여줄 때는 같은 인자에 `--dry-run`(템플릿 없이 계산만)을 붙이고, 아직 받지 않은 값은 0으로 둔다.
+- 템플릿과 기준표는 기본으로 `assets/`의 파일을 쓴다. 저장소 밖 파일을 쓸 때만 `--template`, `--criteria`로 넘긴다. 기준표가 없으면 `config/default_criteria.json` 값을 쓴다.
+- 결과는 `out/uEngine BPM6 견적서_(업체명).xlsx`에 저장된다(`--out-dir`로 변경).
+- Step 2·3 중간 결과를 보여줄 때는 같은 인자에 `--dry-run`(파일 생성 없이 계산만)을 붙이고, 아직 받지 않은 값은 0으로 둔다.
 - `--json`을 붙이면 요약이 JSON으로 나온다.
 - 완료 메시지: 파일명, 견적일자, 공급총액(부가세 별도), 견적금액(부가세 포함), 연간 유지보수비를 짧게 요약하고 "수정할 항목이 있으면 번호로 말씀해 주세요"로 끝낸다.
 

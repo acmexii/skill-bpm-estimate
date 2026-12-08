@@ -1,4 +1,5 @@
 *.xlsx
 *.xls
+!assets/*.xlsx
 __pycache__/
 out/
