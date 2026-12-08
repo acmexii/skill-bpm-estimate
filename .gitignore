@@ -1,5 +1,5 @@
 *.xlsx
 *.xls
-!assets/*.xlsx
+!bpm-estimate/assets/*.xlsx
 __pycache__/
 out/

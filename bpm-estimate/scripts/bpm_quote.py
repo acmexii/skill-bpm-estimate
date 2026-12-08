@@ -22,9 +22,9 @@ try:
 except Exception:  # pragma: no cover
     KST = datetime.timezone(datetime.timedelta(hours=9))
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-DEFAULT_CONFIG = os.path.join(HERE, "config", "default_criteria.json")
-ASSETS = os.path.join(HERE, "assets")
+SKILL_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # scripts/ 의 상위
+ASSETS = os.path.join(SKILL_ROOT, "assets")
+DEFAULT_CONFIG = os.path.join(ASSETS, "default_criteria.json")
 DEFAULT_TEMPLATE = os.path.join(ASSETS, "템플릿-uEngine BPM6 견적서_(업체명).xlsx")
 DEFAULT_CRITERIA = os.path.join(ASSETS, "BPM 견적 산출 기준표.xlsx")
 LEVELS = {"금융": 1, "제조": 2, "기타": 3, "1": 1, "2": 2, "3": 3}
@@ -177,8 +177,8 @@ def build_parser():
     p.add_argument("--template", default=DEFAULT_TEMPLATE,
                    help="견적서 템플릿 (기본: assets/템플릿-uEngine BPM6 견적서_(업체명).xlsx)")
     p.add_argument("--criteria", default=DEFAULT_CRITERIA,
-                   help="BPM 견적 산출 기준표 (기본: assets/BPM 견적 산출 기준표.xlsx, 없으면 config 기본값)")
-    p.add_argument("--config", default=DEFAULT_CONFIG, help="기본값 JSON (기본: config/default_criteria.json)")
+                   help="BPM 견적 산출 기준표 (기본: assets/BPM 견적 산출 기준표.xlsx, 없으면 assets/default_criteria.json)")
+    p.add_argument("--config", default=DEFAULT_CONFIG, help="기본값 JSON (기본: assets/default_criteria.json)")
     p.add_argument("--out-dir", default="out", help="출력 폴더 (기본: ./out)")
     p.add_argument("--company", required=True, help="Step1 견적 업체명")
     p.add_argument("--level", type=parse_level, required=True, help="Step2 난이도: 금융/제조/기타 또는 1/2/3")
